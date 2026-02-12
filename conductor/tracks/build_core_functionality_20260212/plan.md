@@ -18,7 +18,7 @@
 - [x] Task: Implement file movement logic. 6edbace
     - [ ] Write tests for file movement (e.g., `move_file('source/file.txt', 'dest/file.txt')` moves the file).
     - [ ] Implement a function to move files from source to destination.
-- [ ] Task: Implement dry run mode.
+- [x] Task: Implement dry run mode. 6dce0af
     - [ ] Write tests for dry run mode (e.g., `dry_run_move('source/file.txt', 'dest/file.txt')` logs the action without moving).
     - [ ] Implement logic to simulate file movements and print actions without executing them.
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: File Organization and Dry Run' (Protocol in workflow.md)
