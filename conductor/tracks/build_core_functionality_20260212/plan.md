@@ -31,7 +31,7 @@
 - [x] Task: Integrate all components. a09cb91
     - [ ] Write integration tests that simulate a full organization run with dry run and conflict scenarios.
     - [ ] Create a main orchestration logic that combines file identification, folder creation, movement, dry run, and conflict resolution.
-- [ ] Task: Add basic CLI argument parsing.
+- [x] Task: Add basic CLI argument parsing. a09cb91
     - [ ] Write tests for argument parsing (e.g., `--source`, `--destination`, `--dry-run`).
     - [ ] Implement `argparse` to handle command-line arguments.
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Conflict Resolution and Integration' (Protocol in workflow.md)
