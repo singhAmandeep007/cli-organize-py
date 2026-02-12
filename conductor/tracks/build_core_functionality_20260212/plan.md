@@ -15,7 +15,7 @@
 - [x] Task: Implement folder creation based on file types. 4e1d80b
     - [ ] Write tests for folder creation (e.g., `create_directory('Documents')` creates a folder).
     - [ ] Implement a function to create destination directories if they don't exist.
-- [ ] Task: Implement file movement logic.
+- [x] Task: Implement file movement logic. 6edbace
     - [ ] Write tests for file movement (e.g., `move_file('source/file.txt', 'dest/file.txt')` moves the file).
     - [ ] Implement a function to move files from source to destination.
 - [ ] Task: Implement dry run mode.
