@@ -1,4 +1,5 @@
 import os
+import shutil
 
 def get_file_extension(filename):
     if not filename or filename == '.':
@@ -15,6 +16,9 @@ def get_file_extension(filename):
 
 def create_directory(path):
     os.makedirs(path, exist_ok=True)
+
+def move_file(source_path, destination_path):
+    shutil.move(source_path, destination_path)
 
 def organize_files():
     pass
