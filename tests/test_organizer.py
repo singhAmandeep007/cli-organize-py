@@ -1,6 +1,7 @@
 import pytest
 import os
-from organizer import get_file_extension, create_directory, move_file # Added move_file
+import logging # Added for testing logging output
+from organizer import get_file_extension, create_directory, move_file, dry_run_move # Added dry_run_move
 
 # Existing tests for get_file_extension...
 def test_get_file_extension_basic():
@@ -41,7 +42,7 @@ def test_create_directory_nested_dir(tmp_path):
     create_directory(nested_dir)
     assert nested_dir.is_dir()
 
-# New tests for move_file
+# Existing tests for move_file
 def test_move_file_successful(tmp_path):
     source_dir = tmp_path / "source"
     destination_dir = tmp_path / "destination"
@@ -76,4 +77,18 @@ def test_move_file_overwrites_existing(tmp_path):
     assert not source_file.exists()
     assert dest_file.exists()
     assert dest_file.read_text() == "new content"
+
+# New tests for dry_run_move
+def test_dry_run_move_logs_action(tmp_path, caplog):
+    source_file = tmp_path / "test.txt"
+    source_file.write_text("content")
+    destination_path = tmp_path / "dest" / "test.txt"
+
+    with caplog.at_level(logging.INFO):
+        dry_run_move(str(source_file), str(destination_path))
+    
+    assert f"DRY RUN: Would move '{source_file}' to '{destination_path}'" in caplog.text
+    assert source_file.exists() # File should not be moved
+    assert not destination_path.exists() # Destination should not be created or have the file
+
 

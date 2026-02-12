@@ -1,5 +1,9 @@
 import os
 import shutil
+import logging
+
+# Configure basic logging
+logging.basicConfig(level=logging.INFO, format='%(message)s')
 
 def get_file_extension(filename):
     if not filename or filename == '.':
@@ -19,6 +23,9 @@ def create_directory(path):
 
 def move_file(source_path, destination_path):
     shutil.move(source_path, destination_path)
+
+def dry_run_move(source_path, destination_path):
+    logging.info(f"DRY RUN: Would move '{source_path}' to '{destination_path}'")
 
 def organize_files():
     pass
