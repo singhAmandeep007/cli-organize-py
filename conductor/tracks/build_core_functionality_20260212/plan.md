@@ -10,7 +10,7 @@
     - [ ] Implement a function to extract file extensions from filenames.
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Setup and Basic File Identification' (Protocol in workflow.md)
 
-## Phase 2: File Organization and Dry Run
+## Phase 2: File Organization and Dry Run [checkpoint: 2b9ba18]
 
 - [x] Task: Implement folder creation based on file types. 4e1d80b
     - [ ] Write tests for folder creation (e.g., `create_directory('Documents')` creates a folder).
