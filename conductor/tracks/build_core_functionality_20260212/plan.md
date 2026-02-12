@@ -23,7 +23,7 @@
     - [ ] Implement logic to simulate file movements and print actions without executing them.
 - [x] Task: Conductor - User Manual Verification 'Phase 2: File Organization and Dry Run' (Protocol in workflow.md)
 
-## Phase 3: Conflict Resolution and Integration
+## Phase 3: Conflict Resolution and Integration [checkpoint: 177013a]
 
 - [x] Task: Implement conflict resolution. d054aa4
     - [ ] Write tests for conflict resolution (e.g., `handle_conflict('file.txt', 'dest/', 'overwrite')` performs the chosen action).
@@ -31,7 +31,7 @@
 - [x] Task: Integrate all components. a09cb91
     - [ ] Write integration tests that simulate a full organization run with dry run and conflict scenarios.
     - [ ] Create a main orchestration logic that combines file identification, folder creation, movement, dry run, and conflict resolution.
-- [x] Task: Add basic CLI argument parsing. a09cb91
+- [x] Task: Add basic CLI argument parsing. d5e761f
     - [ ] Write tests for argument parsing (e.g., `--source`, `--destination`, `--dry-run`).
     - [ ] Implement `argparse` to handle command-line arguments.
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Conflict Resolution and Integration' (Protocol in workflow.md)
