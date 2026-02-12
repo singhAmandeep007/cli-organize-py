@@ -1,6 +1,6 @@
 # Implementation Plan: Build the core functionality for organizing files by extension, including dry run mode and conflict resolution.
 
-## Phase 1: Setup and Basic File Identification
+## Phase 1: Setup and Basic File Identification [checkpoint: fd50e57]
 
 - [x] Task: Set up the basic Python project structure. e478c81
     - [ ] Write a test for project structure setup.
