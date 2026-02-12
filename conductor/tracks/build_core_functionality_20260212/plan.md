@@ -25,7 +25,7 @@
 
 ## Phase 3: Conflict Resolution and Integration
 
-- [ ] Task: Implement conflict resolution.
+- [x] Task: Implement conflict resolution. d054aa4
     - [ ] Write tests for conflict resolution (e.g., `handle_conflict('file.txt', 'dest/', 'overwrite')` performs the chosen action).
     - [ ] Implement a function to prompt the user for action (overwrite, skip, rename) when a file conflict occurs.
 - [ ] Task: Integrate all components.
