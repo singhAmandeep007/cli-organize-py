@@ -13,5 +13,8 @@ def get_file_extension(filename):
         return parts[-1]
     return ""
 
+def create_directory(path):
+    os.makedirs(path, exist_ok=True)
+
 def organize_files():
     pass

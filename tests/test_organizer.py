@@ -1,6 +1,8 @@
 import pytest
-from organizer import get_file_extension
+import os
+from organizer import get_file_extension, create_directory
 
+# Existing tests for get_file_extension...
 def test_get_file_extension_basic():
     assert get_file_extension("image.jpg") == "jpg"
     assert get_file_extension("document.pdf") == "pdf"
@@ -21,3 +23,21 @@ def test_get_file_extension_only_dot():
 
 def test_get_file_extension_multiple_dots_no_extension():
     assert get_file_extension("file.name.noextension") == "noextension" # Last part is extension
+
+# New tests for create_directory
+def test_create_directory_new_dir(tmp_path):
+    new_dir = tmp_path / "new_folder"
+    create_directory(new_dir)
+    assert new_dir.is_dir()
+
+def test_create_directory_existing_dir(tmp_path):
+    existing_dir = tmp_path / "existing_folder"
+    existing_dir.mkdir()
+    create_directory(existing_dir) # Should not raise error
+    assert existing_dir.is_dir()
+
+def test_create_directory_nested_dir(tmp_path):
+    nested_dir = tmp_path / "parent" / "child"
+    create_directory(nested_dir)
+    assert nested_dir.is_dir()
+
