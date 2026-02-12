@@ -8,7 +8,7 @@
 - [x] Task: Implement file extension identification. 01150cc
     - [ ] Write tests for file extension identification (e.g., `get_file_extension('image.jpg')` returns 'jpg').
     - [ ] Implement a function to extract file extensions from filenames.
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: Setup and Basic File Identification' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: Setup and Basic File Identification' (Protocol in workflow.md)
 
 ## Phase 2: File Organization and Dry Run
 
