@@ -12,7 +12,7 @@
 
 ## Phase 2: File Organization and Dry Run
 
-- [ ] Task: Implement folder creation based on file types.
+- [x] Task: Implement folder creation based on file types. 4e1d80b
     - [ ] Write tests for folder creation (e.g., `create_directory('Documents')` creates a folder).
     - [ ] Implement a function to create destination directories if they don't exist.
 - [ ] Task: Implement file movement logic.
