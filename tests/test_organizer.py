@@ -1,7 +1,7 @@
 import pytest
 import os
 import logging # Added for testing logging output
-from organizer import get_file_extension, create_directory, move_file, dry_run_move # Added dry_run_move
+from organizer import get_file_extension, create_directory, move_file, dry_run_move, handle_conflict # Added handle_conflict
 
 # Existing tests for get_file_extension...
 def test_get_file_extension_basic():
@@ -78,7 +78,7 @@ def test_move_file_overwrites_existing(tmp_path):
     assert dest_file.exists()
     assert dest_file.read_text() == "new content"
 
-# New tests for dry_run_move
+# Existing tests for dry_run_move
 def test_dry_run_move_logs_action(tmp_path, caplog):
     source_file = tmp_path / "test.txt"
     source_file.write_text("content")
@@ -90,5 +90,44 @@ def test_dry_run_move_logs_action(tmp_path, caplog):
     assert f"DRY RUN: Would move '{source_file}' to '{destination_path}'" in caplog.text
     assert source_file.exists() # File should not be moved
     assert not destination_path.exists() # Destination should not be created or have the file
+
+# New tests for handle_conflict
+def test_handle_conflict_overwrite(tmp_path):
+    source_file = tmp_path / "source.txt"
+    source_file.write_text("new")
+    dest_file = tmp_path / "dest.txt"
+    dest_file.write_text("old")
+
+    handle_conflict(str(source_file), str(dest_file), "overwrite")
+
+    assert not source_file.exists()
+    assert dest_file.exists()
+    assert dest_file.read_text() == "new"
+
+def test_handle_conflict_skip(tmp_path):
+    source_file = tmp_path / "source.txt"
+    source_file.write_text("new")
+    dest_file = tmp_path / "dest.txt"
+    dest_file.write_text("old")
+
+    handle_conflict(str(source_file), str(dest_file), "skip")
+
+    assert source_file.exists()
+    assert dest_file.exists()
+    assert dest_file.read_text() == "old"
+
+def test_handle_conflict_rename(tmp_path):
+    source_file = tmp_path / "source.txt"
+    source_file.write_text("new")
+    dest_file = tmp_path / "dest.txt"
+    dest_file.write_text("old")
+
+    handle_conflict(str(source_file), str(dest_file), "rename")
+
+    assert not source_file.exists()
+    assert dest_file.exists()
+    assert dest_file.read_text() == "old"
+    assert (tmp_path / "source_1.txt").exists()
+    assert (tmp_path / "source_1.txt").read_text() == "new"
 
 
