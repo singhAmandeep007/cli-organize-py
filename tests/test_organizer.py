@@ -1,7 +1,7 @@
 import pytest
 import os
 import logging # Added for testing logging output
-from organizer import get_file_extension, create_directory, move_file, dry_run_move, handle_conflict # Added handle_conflict
+from cli_organize_py.organizer import get_file_extension, create_directory, move_file, dry_run_move, handle_conflict # Added handle_conflict
 
 # Existing tests for get_file_extension...
 def test_get_file_extension_basic():

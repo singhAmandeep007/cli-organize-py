@@ -5,8 +5,8 @@ from unittest.mock import patch
 from io import StringIO
 import logging
 
-from main import main # Assuming main function will orchestrate
-from organizer import organize_files, get_file_extension, create_directory, move_file, dry_run_move, handle_conflict
+from cli_organize_py.main import main # Assuming main function will orchestrate
+from cli_organize_py.organizer import organize_files, get_file_extension, create_directory, move_file, dry_run_move, handle_conflict
 
 # Helper to capture stdout/stderr
 @pytest.fixture
