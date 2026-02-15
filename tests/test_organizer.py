@@ -130,4 +130,16 @@ def test_handle_conflict_rename(tmp_path):
     assert (tmp_path / "source_1.txt").exists()
     assert (tmp_path / "source_1.txt").read_text() == "new"
 
+def test_handle_conflict_invalid_choice(tmp_path):
+    source_file = tmp_path / "source.txt"
+    source_file.write_text("new")
+    dest_file = tmp_path / "dest.txt"
+    dest_file.write_text("old")
+
+    handle_conflict(str(source_file), str(dest_file), "invalid_choice")
+
+    assert source_file.exists() # Should default to skip, so source remains
+    assert dest_file.exists()
+    assert dest_file.read_text() == "old"
+
 
