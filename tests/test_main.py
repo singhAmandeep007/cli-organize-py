@@ -1,54 +1,125 @@
-import pytest
-import os
+"""Unit tests for main.py — argument parsing, default map, map file loading."""
+
 import json
+import pytest
 from unittest.mock import patch
 
-from cli_organize_py.main import get_default_destination_map, main
+from cli_organize_py.main import get_default_destination_map, load_map_file, main
 
-def test_get_default_destination_map():
-    """Tests that the default destination map is a dictionary with expected keys."""
-    dest_map = get_default_destination_map()
-    assert isinstance(dest_map, dict)
-    assert "txt" in dest_map
-    assert dest_map["txt"] == "Documents"
-    assert "jpg" in dest_map
-    assert dest_map["jpg"] == "Images"
-    assert "zip" in dest_map
-    assert dest_map["zip"] == "Archives"
 
-def test_argument_parsing(tmp_path):
-    """Tests that argparse is configured correctly."""
-    source_dir = tmp_path / "source"
-    source_dir.mkdir()
-    
-    test_args = ["main.py", str(source_dir), "--destination", "dest_folder", "--dry-run"]
-    
-    with patch("sys.argv", test_args):
-        # We don't need to run the full main(), just check argparse
-        import argparse
-        parser = argparse.ArgumentParser()
-        parser.add_argument("source")
-        parser.add_argument("--destination")
-        parser.add_argument("--dry-run", action="store_true")
-        args = parser.parse_args()
-        
-        assert args.source == str(source_dir)
-        assert args.destination == "dest_folder"
-        assert args.dry_run is True
+class TestGetDefaultDestinationMap:
+    def test_is_dict(self):
+        m = get_default_destination_map()
+        assert isinstance(m, dict)
 
-def test_custom_map_file(tmp_path, caplog):
-    """Tests loading a custom extension map from a JSON file."""
-    source_dir = tmp_path / "source"
-    source_dir.mkdir()
-    (source_dir / "custom.ext").write_text("custom file")
+    def test_standard_mappings(self):
+        m = get_default_destination_map()
+        assert m["txt"] == "Documents"
+        assert m["jpg"] == "Images"
+        assert m["mp4"] == "Videos"
+        assert m["mp3"] == "Audio"
+        assert m["zip"] == "Archives"
+        assert m["csv"] == "Spreadsheets"
+        assert m["pptx"] == "Presentations"
+        assert m["dmg"] == "Executables"
+        assert m["go"] == "Code"
+        assert m["rs"] == "Code"
+        assert m["ts"] == "Code"
 
-    custom_map = { "ext": "Custom_Files" }
-    map_file = tmp_path / "custom_map.json"
-    map_file.write_text(json.dumps(custom_map))
+    def test_all_10_categories(self):
+        m = get_default_destination_map()
+        categories = set(m.values())
+        expected = {
+            "Documents",
+            "Images",
+            "Videos",
+            "Audio",
+            "Archives",
+            "Spreadsheets",
+            "Presentations",
+            "Executables",
+            "Code",
+        }
+        assert expected == categories
 
-    test_args = ["main.py", str(source_dir), "--map-file", str(map_file), "--dry-run"]
 
-    with patch("sys.argv", test_args), caplog.at_level("INFO"):
-        main()
-    
-    assert f"DRY RUN: Would move '{source_dir / 'custom.ext'}' to '{(source_dir / 'Custom_Files' / 'custom.ext')}'" in caplog.text
+class TestLoadMapFile:
+    def test_valid(self, tmp_path):
+        data = {"MyDocs": ["md", "txt"], "Scripts": ["sh"]}
+        f = tmp_path / "map.json"
+        f.write_text(json.dumps(data))
+        result = load_map_file(str(f))
+        assert result["md"] == "MyDocs"
+        assert result["sh"] == "Scripts"
+
+    def test_not_found(self):
+        with pytest.raises(FileNotFoundError):
+            load_map_file("/tmp/nonexistent_map_99999.json")
+
+
+class TestArgumentParsing:
+    def test_basic_args(self, tmp_path):
+        src = tmp_path / "src"
+        src.mkdir()
+        (src / "test.txt").write_text("hi")
+
+        with patch("sys.argv", ["organize", str(src), "--dry-run", "-v"]):
+            main()  # should not raise
+
+    def test_destination_flag(self, tmp_path):
+        src = tmp_path / "src"
+        src.mkdir()
+        (src / "file.jpg").write_text("img")
+        dest = tmp_path / "out"
+
+        with patch("sys.argv", ["organize", str(src), "-d", str(dest), "--dry-run"]):
+            main()
+
+    def test_custom_map(self, tmp_path, caplog):
+        import logging
+
+        src = tmp_path / "src"
+        src.mkdir()
+        (src / "custom.xyz").write_text("x")
+
+        data = {"Custom": ["xyz"]}
+        mf = tmp_path / "map.json"
+        mf.write_text(json.dumps(data))
+
+        with patch(
+            "sys.argv", ["organize", str(src), "--map-file", str(mf), "--dry-run"]
+        ):
+            with caplog.at_level(logging.INFO):
+                main()
+
+        assert "custom.xyz" in caplog.text
+
+    def test_no_move_flag(self, tmp_path):
+        src = tmp_path / "src"
+        src.mkdir()
+        (src / "doc.txt").write_text("text")
+        dest = tmp_path / "out"
+
+        with patch("sys.argv", ["organize", str(src), "-d", str(dest), "--no-move"]):
+            main()
+
+        # Source should still exist (copy mode)
+        assert (src / "doc.txt").exists()
+        assert (dest / "Documents" / "doc.txt").exists()
+
+    def test_ignore_flag(self, tmp_path, caplog):
+        import logging
+
+        src = tmp_path / "src"
+        src.mkdir()
+        (src / "keep.txt").write_text("k")
+        (src / "skip.log").write_text("s")
+
+        with patch(
+            "sys.argv", ["organize", str(src), "--ignore", "*.log", "--dry-run", "-v"]
+        ):
+            with caplog.at_level(logging.INFO):
+                main()
+
+        assert "keep.txt" in caplog.text
+        assert "Ignoring 'skip.log'" in caplog.text

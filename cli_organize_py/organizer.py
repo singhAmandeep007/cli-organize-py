@@ -1,59 +1,66 @@
+"""Core organizer utilities — file operations, extension parsing, conflict handling."""
+
 import os
 import shutil
+import fnmatch
 import logging
 
-# Configure basic logging
-logging.basicConfig(level=logging.INFO, format='%(message)s')
+logging.basicConfig(level=logging.INFO, format="%(message)s")
+logger = logging.getLogger(__name__)
 
-def get_file_extension(filename):
-    if not filename or filename == '.':
+
+def get_file_extension(filename: str) -> str:
+    """Return the extension of a file (without the leading dot).
+
+    Returns '' for dotfiles, empty strings, and files with no extension.
+    """
+    if not filename or filename == ".":
         return ""
-    
-    # Handle hidden files like .bashrc where the dot is not an extension separator
-    if filename.startswith('.') and len(filename) > 1 and '.' not in filename[1:]:
+    if filename.startswith(".") and "." not in filename[1:]:
         return ""
-    
-    parts = filename.split('.')
-    if len(parts) > 1 and parts[-1]:
-        return parts[-1]
+    parts = filename.rsplit(".", 1)
+    if len(parts) == 2 and parts[1]:
+        return parts[1]
     return ""
 
-def create_directory(path):
+
+def create_directory(path: str) -> None:
+    """Create a directory (and parents) if it doesn't exist."""
     os.makedirs(path, exist_ok=True)
 
-def move_file(source_path, destination_path):
-    shutil.move(source_path, destination_path)
 
-def dry_run_move(source_path, destination_path):
-    logging.info(f"DRY RUN: Would move '{source_path}' to '{destination_path}'")
+def move_file(source: str, destination: str) -> None:
+    """Move a file from source to destination."""
+    shutil.move(source, destination)
 
-def handle_conflict(source_path, destination_path, user_choice):
-    if user_choice == "overwrite":
-        logging.info(f"Overwriting '{destination_path}' with '{source_path}'")
-        shutil.move(source_path, destination_path)
-    elif user_choice == "skip":
-        logging.info(f"Skipping '{source_path}'. Keeping existing file at '{destination_path}'.")
-        # Do not remove the source file, it's considered skipped and remains in source for now
-    elif user_choice == "rename":
-        # Determine the directory of the original destination_path
-        destination_dir = os.path.dirname(destination_path)
-        original_filename = os.path.basename(source_path) # Use original filename for renaming base
-        base, ext = os.path.splitext(original_filename)
-        
-        i = 1
-        new_filename = f"{base}_{i}{ext}"
-        new_destination_path = os.path.join(destination_dir, new_filename)
-        
-        while os.path.exists(new_destination_path):
-            i += 1
-            new_filename = f"{base}_{i}{ext}"
-            new_destination_path = os.path.join(destination_dir, new_filename)
-            
-        logging.info(f"Renaming '{source_path}' to '{new_destination_path}'")
-        shutil.move(source_path, new_destination_path)
+
+def copy_file(source: str, destination: str) -> None:
+    """Copy a file from source to destination."""
+    shutil.copy2(source, destination)
+
+
+def dry_run_move(source: str, destination: str) -> None:
+    """Log what would happen without making changes."""
+    src_name = os.path.basename(source)
+    dest_dir = os.path.basename(os.path.dirname(destination))
+    logger.info("[DRY RUN] Would move '%s' -> '%s/%s'", src_name, dest_dir, src_name)
+
+
+def is_ignored(filename: str, patterns: list[str]) -> bool:
+    """Check if a filename matches any of the ignore glob patterns."""
+    for pattern in patterns:
+        if fnmatch.fnmatch(filename, pattern):
+            return True
+    return False
+
+
+def format_size(size_bytes: int) -> str:
+    """Format a byte count into a human-readable string."""
+    if size_bytes >= 1024**3:
+        return f"{size_bytes / (1024 ** 3):.1f} GB"
+    elif size_bytes >= 1024**2:
+        return f"{size_bytes / (1024 ** 2):.1f} MB"
+    elif size_bytes >= 1024:
+        return f"{size_bytes / 1024:.1f} KB"
     else:
-        logging.warning(f"Invalid user choice for conflict: {user_choice}. Skipping '{source_path}'.")
-        # Do not remove the source file, it's considered skipped and remains in source for now
-
-def organize_files():
-    pass
+        return f"{size_bytes} B"

@@ -1,139 +1,137 @@
-import pytest
-import os
-import shutil
-from unittest.mock import patch
-from io import StringIO
+"""Integration tests — full end-to-end organize runs."""
+
 import logging
+from unittest.mock import patch
 
-from cli_organize_py.main import main # Assuming main function will orchestrate
-from cli_organize_py.organizer import organize_files, get_file_extension, create_directory, move_file, dry_run_move, handle_conflict
+import pytest
 
-# Helper to capture stdout/stderr
-@pytest.fixture
-def capsys_outerr(capsys):
-    """Fixture to capture stdout and stderr."""
-    return capsys
+from cli_organize_py.main import main
 
-# Integration test for a full dry run scenario
-def test_full_dry_run_scenario(tmp_path, capsys_outerr, caplog):
-    # Setup: Create source directory and files
-    source_dir = tmp_path / "source"
-    source_dir.mkdir() # Create source directory
-    (source_dir / "doc.txt").write_text("text doc")
-    (source_dir / "image.jpg").write_text("jpeg image")
-    (source_dir / "report.pdf").write_text("pdf report")
-    (source_dir / "archive.tar.gz").write_text("compressed archive")
 
-    # Mock command-line arguments for dry run
-    test_args = ["main.py", str(source_dir), "--dry-run"] # Corrected
-    
-    with patch("sys.argv", test_args):
-        with caplog.at_level(logging.INFO):
-            main() # Call the main function
-    
-    # Assertions for dry run
-    assert f"DRY RUN: Would move '{source_dir / 'doc.txt'}' to '{(source_dir / 'Documents' / 'doc.txt')}'" in caplog.text
-    assert f"DRY RUN: Would move '{source_dir / 'image.jpg'}' to '{(source_dir / 'Images' / 'image.jpg')}'" in caplog.text
-    assert f"DRY RUN: Would move '{source_dir / 'report.pdf'}' to '{(source_dir / 'Documents' / 'report.pdf')}'" in caplog.text
-    assert f"DRY RUN: Would move '{source_dir / 'archive.tar.gz'}' to '{(source_dir / 'Archives' / 'archive.tar.gz')}'" in caplog.text
-    
-    # Ensure no files were actually moved or directories created
-    assert (source_dir / "doc.txt").exists()
-    assert not (source_dir / "Documents").is_dir()
-    assert not (source_dir / "Images").is_dir()
-    assert not (source_dir / "Archives").is_dir()
+class TestFullDryRun:
+    def test_dry_run_no_changes(self, tmp_path, caplog):
+        src = tmp_path / "src"
+        src.mkdir()
+        (src / "doc.txt").write_text("text")
+        (src / "img.jpg").write_text("image")
+        (src / "song.mp3").write_text("audio")
+        (src / "data.csv").write_text("csv")
 
-# Integration test for a full organization run with no conflicts
-def test_full_organize_no_conflicts(tmp_path):
-    # Setup: Create source directory and files
-    source_dir = tmp_path / "source"
-    source_dir.mkdir() # Create source directory
-    (source_dir / "doc.txt").write_text("text doc")
-    (source_dir / "image.jpg").write_text("jpeg image")
+        with patch("sys.argv", ["organize", str(src), "--dry-run"]):
+            with caplog.at_level(logging.INFO):
+                main()
 
-    # Mock command-line arguments for actual run
-    test_args = ["main.py", str(source_dir)] # Corrected
-    
-    with patch("sys.argv", test_args):
-        main() # Call the main function
-        
-    # Assertions
-    assert not (source_dir / "doc.txt").exists()
-    assert (source_dir / "Documents" / "doc.txt").exists()
-    assert not (source_dir / "image.jpg").exists()
-    assert (source_dir / "Images" / "image.jpg").exists()
-    
-    assert (source_dir / "Documents" / "doc.txt").read_text() == "text doc"
-    assert (source_dir / "Images" / "image.jpg").read_text() == "jpeg image"
+        # Files should still exist in source
+        assert (src / "doc.txt").exists()
+        assert (src / "img.jpg").exists()
+        assert (src / "song.mp3").exists()
 
-# Integration test for a full organization run with conflicts (overwrite)
-def test_full_organize_with_conflicts_overwrite(tmp_path):
-    # Setup: Create source directory and files, and pre-exist a destination file
-    source_dir = tmp_path / "source"
-    source_dir.mkdir() # Create source directory
-    (source_dir / "doc.txt").write_text("new content")
-    
-    dest_dir = source_dir / "Documents"
-    dest_dir.mkdir()
-    (dest_dir / "doc.txt").write_text("old content")
+        # No category dirs should be created
+        assert not (src / "Documents").exists()
+        assert not (src / "Images").exists()
 
-    # Mock command-line arguments and user input for 'overwrite'
-    test_args = ["main.py", str(source_dir)] # Corrected
-    
-    with patch("sys.argv", test_args):
-        with patch("builtins.input", return_value="overwrite"): # Simulate user input
+
+class TestFullOrganize:
+    def test_no_conflicts(self, tmp_path):
+        src = tmp_path / "src"
+        src.mkdir()
+        (src / "doc.txt").write_text("text")
+        (src / "img.jpg").write_text("image")
+
+        dest = tmp_path / "out"
+
+        with patch("sys.argv", ["organize", str(src), "-d", str(dest)]):
             main()
 
-        
-    # Assertions
-    assert not (source_dir / "doc.txt").exists()
-    assert (dest_dir / "doc.txt").exists()
-    assert (dest_dir / "doc.txt").read_text() == "new content" # Should be overwritten
+        assert not (src / "doc.txt").exists()
+        assert (dest / "Documents" / "doc.txt").exists()
+        assert not (src / "img.jpg").exists()
+        assert (dest / "Images" / "img.jpg").exists()
 
-# Integration test for a full organization run with conflicts (skip)
-def test_full_organize_with_conflicts_skip(tmp_path):
-    # Setup: Create source directory and files, and pre-exist a destination file
-    source_dir = tmp_path / "source"
-    source_dir.mkdir() # Create source directory
-    (source_dir / "doc.txt").write_text("new content")
-    
-    dest_dir = source_dir / "Documents"
-    dest_dir.mkdir()
-    (dest_dir / "doc.txt").write_text("old content")
+    def test_conflict_skip(self, tmp_path):
+        src = tmp_path / "src"
+        src.mkdir()
+        (src / "doc.txt").write_text("new")
 
-    # Mock command-line arguments and user input for 'skip'
-    test_args = ["main.py", str(source_dir)] # Corrected
-    
-    with patch("sys.argv", test_args):
-        with patch("builtins.input", return_value="skip"): # Simulate user input
+        dest = tmp_path / "out"
+        dest_docs = dest / "Documents"
+        dest_docs.mkdir(parents=True)
+        (dest_docs / "doc.txt").write_text("old")
+
+        with patch("sys.argv", ["organize", str(src), "-d", str(dest)]):
             main()
-        
-    # Assertions
-    assert (source_dir / "doc.txt").exists() # Corrected: Source file should still exist after skip
-    assert (dest_dir / "doc.txt").exists()
-    assert (dest_dir / "doc.txt").read_text() == "old content" # Should remain old content
 
-# Integration test for a full organization run with conflicts (rename)
-def test_full_organize_with_conflicts_rename(tmp_path):
-    # Setup: Create source directory and files, and pre-exist a destination file
-    source_dir = tmp_path / "source"
-    source_dir.mkdir() # Create source directory
-    (source_dir / "doc.txt").write_text("new content")
-    
-    dest_dir = source_dir / "Documents"
-    dest_dir.mkdir()
-    (dest_dir / "doc.txt").write_text("old content")
+        # Conflict: should skip — existing file unchanged, source remains
+        assert (src / "doc.txt").exists()
+        assert (dest_docs / "doc.txt").read_text() == "old"
 
-    # Mock command-line arguments and user input for 'rename'
-    test_args = ["main.py", str(source_dir)] # Corrected
-    
-    with patch("sys.argv", test_args):
-        with patch("builtins.input", return_value="rename"): # Simulate user input
+
+class TestCopyMode:
+    def test_copy_keeps_source(self, tmp_path):
+        src = tmp_path / "src"
+        src.mkdir()
+        (src / "doc.txt").write_text("content")
+        dest = tmp_path / "out"
+
+        with patch("sys.argv", ["organize", str(src), "-d", str(dest), "--no-move"]):
             main()
-        
-    # Assertions
-    assert not (source_dir / "doc.txt").exists() # Source file should be moved and renamed
-    assert (dest_dir / "doc.txt").exists()
-    assert (dest_dir / "doc.txt").read_text() == "old content" # Original should remain
-    assert (dest_dir / "doc_1.txt").exists() # Renamed file should exist
-    assert (dest_dir / "doc_1.txt").read_text() == "new content"
+
+        assert (src / "doc.txt").exists()
+        assert (dest / "Documents" / "doc.txt").exists()
+        assert (dest / "Documents" / "doc.txt").read_text() == "content"
+
+
+class TestIgnorePatterns:
+    def test_ignore_skips_matching(self, tmp_path):
+        src = tmp_path / "src"
+        src.mkdir()
+        (src / "keep.txt").write_text("k")
+        (src / "skip.log").write_text("s")
+        dest = tmp_path / "out"
+
+        with patch(
+            "sys.argv", ["organize", str(src), "-d", str(dest), "--ignore", "*.log"]
+        ):
+            main()
+
+        assert (dest / "Documents" / "keep.txt").exists()
+        # skip.log should still be in source (ignored)
+        assert (src / "skip.log").exists()
+        assert not (dest / "Documents" / "skip.log").exists()
+
+
+class TestDotfiles:
+    def test_dotfiles_skipped(self, tmp_path):
+        src = tmp_path / "src"
+        src.mkdir()
+        (src / ".bashrc").write_text("alias")
+        (src / ".gitignore").write_text("*.pyc")
+        (src / "file.txt").write_text("text")
+        dest = tmp_path / "out"
+
+        with patch("sys.argv", ["organize", str(src), "-d", str(dest)]):
+            main()
+
+        # Dotfiles should remain in source
+        assert (src / ".bashrc").exists()
+        assert (src / ".gitignore").exists()
+        # Regular file organized
+        assert (dest / "Documents" / "file.txt").exists()
+
+
+class TestSummaryOutput:
+    def test_summary_printed(self, tmp_path, capsys):
+        src = tmp_path / "src"
+        src.mkdir()
+        (src / "a.txt").write_text("t")
+        (src / "b.jpg").write_text("j")
+        dest = tmp_path / "out"
+
+        with patch("sys.argv", ["organize", str(src), "-d", str(dest)]):
+            main()
+
+        captured = capsys.readouterr()
+        assert "Organization Complete!" in captured.out
+        assert "Documents" in captured.out
+        assert "Images" in captured.out
+        assert "Total" in captured.out

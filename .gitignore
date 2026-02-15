@@ -1,3 +1,7 @@
 /demo
 __pycache__
 .coverage
+.pytest_cache
+*.egg-info
+dist/
+.DS_Store
