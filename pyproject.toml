@@ -4,6 +4,7 @@ version = "0.1.0"
 description = ""
 authors = ["Amandeep Singh <55043082+singhAmandeep007@users.noreply.github.com>"]
 readme = "README.md"
+packages = [{ include = "cli_organize_py" }]
 
 [tool.poetry.dependencies]
 python = "^3.11"
@@ -15,3 +16,7 @@ pytest-cov = "^4.0.0" # Added for coverage reporting
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+pythonpath = ["."
+]
