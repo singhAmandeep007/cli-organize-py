@@ -6,6 +6,9 @@ authors = ["Amandeep Singh <55043082+singhAmandeep007@users.noreply.github.com>"
 readme = "README.md"
 packages = [{ include = "cli_organize_py" }]
 
+[tool.poetry.scripts]
+organize = "cli_organize_py.main:main"
+
 [tool.poetry.dependencies]
 python = "^3.11"
 
